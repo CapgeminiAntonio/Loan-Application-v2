@@ -71,14 +71,34 @@ public class CustomerApplicationService {
     }
 
     private void validateMoney(BigDecimal amount, BigDecimal income) {
-        if (amount.scale() > 2 || amount.compareTo(LoanRules.MIN_AMOUNT) < 0 ||
+        List<com.example.loans.common.error.ApiError.FieldError> fieldErrors = new java.util.ArrayList<>();
+
+        if (amount == null) {
+            fieldErrors.add(new com.example.loans.common.error.ApiError.FieldError(
+                    "amount", "Amount is required."));
+        } else if (amount.scale() > 2) {
+            fieldErrors.add(new com.example.loans.common.error.ApiError.FieldError(
+                    "amount", "Amount must have at most 2 decimal places."));
+        } else if (amount.compareTo(LoanRules.MIN_AMOUNT) < 0 ||
                 amount.compareTo(LoanRules.MAX_AMOUNT) > 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED",
-                    "Amount must be between 1,000.00 and 50,000.00.");
+            fieldErrors.add(new com.example.loans.common.error.ApiError.FieldError(
+                    "amount", "Amount must be between 1,000.00 and 50,000.00."));
         }
-        if (income.scale() > 2 || income.signum() <= 0 || income.compareTo(LoanRules.MAX_INCOME) > 0) {
+
+        if (income == null) {
+            fieldErrors.add(new com.example.loans.common.error.ApiError.FieldError(
+                    "monthlyIncome", "Monthly income is required."));
+        } else if (income.scale() > 2) {
+            fieldErrors.add(new com.example.loans.common.error.ApiError.FieldError(
+                    "monthlyIncome", "Monthly income must have at most 2 decimal places."));
+        } else if (income.signum() <= 0 || income.compareTo(LoanRules.MAX_INCOME) > 0) {
+            fieldErrors.add(new com.example.loans.common.error.ApiError.FieldError(
+                    "monthlyIncome", "Monthly income must be greater than 0 and at most 1,000,000.00."));
+        }
+
+        if (!fieldErrors.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED",
-                    "Monthly income must be greater than 0 and at most 1,000,000.00.");
+                    "One or more fields are invalid.", List.copyOf(fieldErrors));
         }
     }
 
