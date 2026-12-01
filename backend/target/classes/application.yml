@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/personal-loan-v2
     username: postgres
-    password: 
+    password: 68623000
   flyway:
     locations: classpath:db/migration
     baseline-on-migrate: true

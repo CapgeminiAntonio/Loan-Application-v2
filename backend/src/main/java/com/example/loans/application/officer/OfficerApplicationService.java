@@ -40,7 +40,8 @@ public class OfficerApplicationService {
     @Transactional
     public OfficerDtos.Detail decide(long officerId, long id, DecisionRequest request) {
         if (request.decision() == null) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Decision is required.");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Decision is required.",
+                    List.of(new ApiError.FieldError("decision", "Decision is required.")));
         }
         String note = request.note() == null ? null : request.note().trim();
         if (request.decision() == Decision.REJECTED &&
@@ -52,7 +53,8 @@ public class OfficerApplicationService {
         if (note != null && note.isBlank()) note = null;
         if (note != null && note.length() > 1000) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED",
-                    "Note must not exceed 1,000 characters.");
+                    "Note must not exceed 1,000 characters.",
+                    List.of(new ApiError.FieldError("note", "Note must not exceed 1,000 characters.")));
         }
 
         DecisionOutcome outcome = repository.decide(id, request.decision(), note, officerId, clock.instant());
