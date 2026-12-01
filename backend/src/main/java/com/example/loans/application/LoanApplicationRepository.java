@@ -13,6 +13,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class LoanApplicationRepository {
@@ -124,5 +125,58 @@ public class LoanApplicationRepository {
         return Boolean.TRUE.equals(exists)
                 ? DecisionOutcome.ALREADY_DECIDED
                 : DecisionOutcome.NOT_FOUND;
+    }
+
+    public Optional<Long> insertIfAbsent(long customerId, UUID requestKey, String requestHash,
+                                         java.math.BigDecimal amount, int termMonths, String purpose,
+                                         String employmentStatus, java.math.BigDecimal monthlyIncome,
+                                         Instant submittedAt) {
+        String sql = """
+            INSERT INTO loan_applications
+              (reference, customer_id, amount, term_months, purpose, employment_status,
+               monthly_income, status, submitted_at, request_key, request_hash)
+            VALUES ('LA-' || lpad(nextval('loan_application_ref_seq')::text, 6, '0'),
+                    :customerId, :amount, :termMonths, :purpose, :employmentStatus,
+                    :monthlyIncome, 'SUBMITTED', :submittedAt, :requestKey, :requestHash)
+            ON CONFLICT (customer_id, request_key) DO NOTHING
+            RETURNING id
+            """;
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("customerId", customerId)
+                .addValue("requestKey", requestKey)
+                .addValue("requestHash", requestHash)
+                .addValue("amount", amount)
+                .addValue("termMonths", termMonths)
+                .addValue("purpose", purpose)
+                .addValue("employmentStatus", employmentStatus)
+                .addValue("monthlyIncome", monthlyIncome)
+                .addValue("submittedAt", Timestamp.from(submittedAt));
+        return jdbc.query(sql, params, rs -> rs.next() ? Optional.of(rs.getLong("id")) : Optional.empty());
+    }
+
+    public Optional<ApplicationRow> findByCustomerAndRequestKey(long customerId, UUID requestKey) {
+        String sql = """
+            SELECT id, reference, amount, term_months, purpose, employment_status,
+                   monthly_income, status, submitted_at, decision_note, decided_at, decided_by
+            FROM loan_applications
+            WHERE customer_id = :customerId AND request_key = :requestKey
+            """;
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("customerId", customerId).addValue("requestKey", requestKey);
+        return jdbc.query(sql, params, (rs, rowNum) -> new ApplicationRow(
+                        rs.getLong("id"), rs.getString("reference"), rs.getBigDecimal("amount"),
+                        rs.getInt("term_months"), rs.getString("purpose"), rs.getString("employment_status"),
+                        rs.getBigDecimal("monthly_income"), rs.getString("status"),
+                        rs.getTimestamp("submitted_at").toInstant(), rs.getString("decision_note"),
+                        rs.getTimestamp("decided_at") == null ? null : rs.getTimestamp("decided_at").toInstant(),
+                        rs.getObject("decided_by") == null ? null : rs.getLong("decided_by")))
+                .stream().findFirst();
+    }
+
+    public Optional<String> findRequestHash(long customerId, UUID requestKey) {
+        String sql = "SELECT request_hash FROM loan_applications WHERE customer_id = :customerId AND request_key = :requestKey";
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("customerId", customerId).addValue("requestKey", requestKey);
+        return jdbc.query(sql, params, rs -> rs.next() ? Optional.of(rs.getString("request_hash").trim()) : Optional.empty());
     }
 }
