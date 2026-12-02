@@ -1,6 +1,6 @@
 <main class="application-page">
   <section class="card">
-    <a class="back-link" routerLink="/customer/applications">Back to applications</a>
+    <a class="app-button app-button--secondary back-link" routerLink="/customer/applications">Back to applications</a>
 
     @if (loading()) {
       <p role="status" aria-live="polite">Loading application...</p>
@@ -8,12 +8,12 @@
       <div class="message-state" role="alert">
         <h1>Application not found</h1>
         <p>This application does not exist or is not associated with your account.</p>
-        <a class="button-link" routerLink="/customer/applications">Back to applications</a>
+        <a class="app-button app-button--secondary" routerLink="/customer/applications">Back to applications</a>
       </div>
     } @else if (error()) {
       <div class="message-state error" role="alert">
         <h1>We couldn't load this application</h1>
-        <button type="button" (click)="load()">Retry</button>
+        <button class="app-button app-button--secondary" type="button" (click)="load()">Retry</button>
       </div>
     } @else if (application(); as detail) {
       <header>

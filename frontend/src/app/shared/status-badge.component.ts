@@ -5,10 +5,11 @@ import { Component, Input } from '@angular/core';
   selector: 'app-status-badge',
   template: `<span class="status" [class]="status.toLowerCase()">{{ status }}</span>`,
   styles: `
-    .status { display:inline-block; padding:.25rem .55rem; border-radius:999px; font-size:.8rem; font-weight:700; }
-    .submitted { background:#dbeafe; color:#1e40af; }
-    .approved { background:#dcfce7; color:#166534; }
-    .rejected { background:#fee2e2; color:#991b1b; }
+    .status { display:inline-flex; align-items:center; gap:.35rem; padding:.32rem .65rem; border-radius:999px; font-size:.75rem; font-weight:800; letter-spacing:.015em; }
+    .status::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+    .submitted { background:#eaf2ff; color:#1d4ed8; }
+    .approved { background:#eaf8ef; color:#15803d; }
+    .rejected { background:#fff0f0; color:#b42318; }
   `,
 })
 export class StatusBadgeComponent {

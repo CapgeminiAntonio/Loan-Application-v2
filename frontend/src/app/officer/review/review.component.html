@@ -1,23 +1,23 @@
 <main class="review-page">
   <section class="card">
-    <a class="back-link" routerLink="/officer/queue">Back to queue</a>
+    <a class="app-button app-button--secondary back-link" routerLink="/officer/queue">Back to queue</a>
 
     @if (loading()) {
       <p role="status" aria-live="polite">Loading application...</p>
     } @else if (notFound()) {
       <div class="message-state" role="alert">
         <h1>Application not found</h1>
-        <a class="button-link" routerLink="/officer/queue">Back to queue</a>
+        <a class="app-button app-button--secondary" routerLink="/officer/queue">Back to queue</a>
       </div>
     } @else if (conflict()) {
       <div class="message-state" role="alert">
         <h1>Another officer has already decided this application.</h1>
-        <button type="button" (click)="backToQueue()">Back to queue</button>
+        <button class="app-button app-button--secondary" type="button" (click)="backToQueue()">Back to queue</button>
       </div>
     } @else if (error()) {
       <div class="message-state" role="alert">
         <h1>We couldn't complete this request</h1>
-        <button type="button" (click)="load()">Retry</button>
+        <button class="app-button app-button--secondary" type="button" (click)="load()">Retry</button>
       </div>
     } @else if (application(); as detail) {
       <header>
@@ -69,8 +69,8 @@
             <p id="note-error" class="field-error" role="alert">Note must be at most 1,000 characters.</p>
           }
           <div class="decision-actions">
-            <button class="approve" type="button" (click)="approve()" [disabled]="saving()">Approve</button>
-            <button class="reject" type="button" (click)="reject()" [disabled]="saving()">Reject</button>
+            <button class="app-button app-button--success" type="button" (click)="approve()" [disabled]="saving()">Approve</button>
+            <button class="app-button app-button--danger" type="button" (click)="reject()" [disabled]="saving()">Reject</button>
           </div>
         </form>
       }

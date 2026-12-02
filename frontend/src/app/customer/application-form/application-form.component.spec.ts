@@ -45,6 +45,8 @@ describe('ApplicationFormComponent', () => {
   it('reuses the idempotency key after a retryable failure', () => {
     const fixture = TestBed.createComponent(ApplicationFormComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Back to applications');
     fillValidForm(component);
 
     component.submit();
@@ -70,6 +72,11 @@ describe('ApplicationFormComponent', () => {
       decisionNote: null,
       decidedAt: null,
     });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Application submitted');
+    expect(fixture.nativeElement.textContent).toContain('Back to applications');
+    expect(fixture.nativeElement.textContent).toContain('View application');
+    expect(fixture.nativeElement.textContent).toContain('Submit another application');
   });
 
   it('discards the key when the payload is edited after failure', () => {

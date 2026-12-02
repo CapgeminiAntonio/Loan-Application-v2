@@ -1,19 +1,25 @@
 <main class="application-page">
   <section class="card">
+    @if (!success()) {
+      <a class="app-button app-button--secondary back-link" routerLink="/customer/applications">Back to applications</a>
+    }
     <h1>New loan application</h1>
 
     @if (success(); as detail) {
       <div class="success" role="status">
         <h2>Application submitted</h2>
         <p><strong>{{ detail.reference }}</strong> is <strong>{{ detail.status }}</strong>.</p>
-        <a [routerLink]="['/customer/applications', detail.id]">View application</a>
-        <button type="button" (click)="submitAnother()">Submit another application</button>
+        <div class="success-actions">
+          <a class="app-button app-button--secondary" routerLink="/customer/applications">Back to applications</a>
+          <a class="app-button app-button--primary" [routerLink]="['/customer/applications', detail.id]">View application</a>
+          <button class="app-button app-button--primary" type="button" (click)="submitAnother()">Submit another application</button>
+        </div>
       </div>
     } @else {
       @if (retryableError()) {
         <div class="banner error-banner" role="alert">
           We couldn't submit your application. Your details are saved - please try again.
-          <button type="button" (click)="retry()" [disabled]="saving()">Retry</button>
+          <button class="app-button app-button--secondary" type="button" (click)="retry()" [disabled]="saving()">Retry</button>
         </div>
       }
       @if (conflictError()) {
@@ -88,7 +94,7 @@
           }
         </div>
 
-        <button type="submit" [disabled]="saving()" [attr.aria-busy]="saving()">
+        <button class="app-button app-button--primary" type="submit" [disabled]="saving()" [attr.aria-busy]="saving()">
           {{ saving() ? 'Submitting...' : 'Submit application' }}
         </button>
       </form>

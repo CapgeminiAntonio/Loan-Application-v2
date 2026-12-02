@@ -1,28 +1,25 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 
 @Component({
   standalone: true,
   selector: 'app-officer-layout',
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet],
   template: `
     <header class="officer-nav">
-      <a class="brand" routerLink="/officer/queue">Loan Officer</a>
+      <span class="brand">Loan Officer</span>
       <nav aria-label="Officer navigation">
-        <a routerLink="/officer/queue">Queue</a>
-        <button type="button" (click)="logout()">Logout</button>
+        <button class="app-button app-button--secondary" type="button" (click)="logout()">Log out</button>
       </nav>
     </header>
     <router-outlet />
   `,
   styles: `
     :host { display:block; min-height:100dvh; }
-    .officer-nav { display:flex; align-items:center; justify-content:space-between; padding:.75rem 1.25rem; background:#172554; color:white; }
-    .officer-nav a, .officer-nav button { color:white; }
-    nav { display:flex; align-items:center; gap:1rem; }
-    nav a { text-decoration:none; }
-    button { border:1px solid #93c5fd; background:transparent; border-radius:.35rem; padding:.45rem .75rem; cursor:pointer; }
+    .officer-nav { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem clamp(1rem,4vw,3rem); background:white; border-bottom:1px solid #e8edf4; color:#172033; box-shadow:0 4px 18px rgba(15,23,42,.06); }
+    .brand { font-size:1.05rem; font-weight:850; letter-spacing:-.01em; text-decoration:none; }
+    nav { display:flex; align-items:center; gap:.35rem; }
   `,
 })
 export class OfficerLayoutComponent {
