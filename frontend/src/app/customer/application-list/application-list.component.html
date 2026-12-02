@@ -1,0 +1,53 @@
+<main class="application-page">
+  <section class="card">
+    <header class="page-header">
+      <div>
+        <h1>My loan applications</h1>
+        <p>Track submitted applications and their decisions.</p>
+      </div>
+      <div class="actions">
+        <button type="button" (click)="load()" [disabled]="loading()">Refresh</button>
+        <a class="button-link" routerLink="/customer/applications/new">New application</a>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <p role="status" aria-live="polite">Loading applications...</p>
+    } @else if (error()) {
+      <div class="error-state" role="alert">
+        <p>We couldn't load your applications.</p>
+        <button type="button" (click)="load()">Retry</button>
+      </div>
+    } @else if (applications().length === 0) {
+      <div class="empty-state">
+        <p>You haven't applied yet.</p>
+        <a class="button-link" routerLink="/customer/applications/new">Start an application</a>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Term</th>
+              <th scope="col">Submitted</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (application of applications(); track application.id) {
+              <tr>
+                <td><a [routerLink]="['/customer/applications', application.id]">{{ application.reference }}</a></td>
+                <td>{{ application.amount | loanMoney }}</td>
+                <td>{{ application.termMonths }} months</td>
+                <td><time [attr.datetime]="application.submittedAt">{{ application.submittedAt | date:'medium' }}</time></td>
+                <td><app-status-badge [status]="application.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

@@ -1,0 +1,79 @@
+<main class="review-page">
+  <section class="card">
+    <a class="back-link" routerLink="/officer/queue">Back to queue</a>
+
+    @if (loading()) {
+      <p role="status" aria-live="polite">Loading application...</p>
+    } @else if (notFound()) {
+      <div class="message-state" role="alert">
+        <h1>Application not found</h1>
+        <a class="button-link" routerLink="/officer/queue">Back to queue</a>
+      </div>
+    } @else if (conflict()) {
+      <div class="message-state" role="alert">
+        <h1>Another officer has already decided this application.</h1>
+        <button type="button" (click)="backToQueue()">Back to queue</button>
+      </div>
+    } @else if (error()) {
+      <div class="message-state" role="alert">
+        <h1>We couldn't complete this request</h1>
+        <button type="button" (click)="load()">Retry</button>
+      </div>
+    } @else if (application(); as detail) {
+      <header>
+        <div>
+          <p class="eyebrow">Application</p>
+          <h1>{{ detail.reference }}</h1>
+          <p><strong>Applicant:</strong> {{ detail.applicant.fullName }} ({{ detail.applicant.username }})</p>
+        </div>
+        <app-status-badge [status]="detail.status" />
+      </header>
+
+      <dl>
+        <div><dt>Amount</dt><dd>{{ detail.amount | loanMoney }}</dd></div>
+        <div><dt>Term</dt><dd>{{ detail.termMonths }} months</dd></div>
+        <div><dt>Purpose</dt><dd>{{ detail.purpose.replaceAll('_', ' ') }}</dd></div>
+        <div><dt>Employment status</dt><dd>{{ detail.employmentStatus.replaceAll('_', ' ') }}</dd></div>
+        <div><dt>Monthly income</dt><dd>{{ detail.monthlyIncome | loanMoney }}</dd></div>
+        <div><dt>Submitted</dt><dd><time [attr.datetime]="detail.submittedAt">{{ detail.submittedAt | date:'medium' }}</time></dd></div>
+      </dl>
+
+      @if (detail.status !== 'SUBMITTED') {
+        <section class="decision" aria-label="Decision details">
+          <h2>Decision</h2>
+          <p><strong>Status:</strong> {{ detail.status }}</p>
+          <p><strong>Note:</strong> {{ detail.decisionNote || 'No decision note was provided.' }}</p>
+          @if (detail.decidedBy) {
+            <p><strong>Decided by:</strong> {{ detail.decidedBy.fullName }}</p>
+          }
+          @if (detail.decidedAt) {
+            <p><strong>Decided:</strong> <time [attr.datetime]="detail.decidedAt">{{ detail.decidedAt | date:'medium' }}</time></p>
+          }
+        </section>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="approve()" novalidate>
+          <label for="decision-note">Note to customer</label>
+          <textarea
+            id="decision-note"
+            formControlName="note"
+            maxlength="1000"
+            rows="5"
+            aria-describedby="note-counter note-error"
+          ></textarea>
+          <div id="note-counter" class="counter">{{ form.controls.note.value.length }} / 1000</div>
+          @if (rejectReasonError()) {
+            <p id="note-error" class="field-error" role="alert">{{ rejectReasonError() }}</p>
+          } @else if (form.controls.note.errors?.['server']) {
+            <p id="note-error" class="field-error" role="alert">{{ form.controls.note.errors?.['server'] }}</p>
+          } @else if (form.controls.note.errors?.['maxlength']) {
+            <p id="note-error" class="field-error" role="alert">Note must be at most 1,000 characters.</p>
+          }
+          <div class="decision-actions">
+            <button class="approve" type="button" (click)="approve()" [disabled]="saving()">Approve</button>
+            <button class="reject" type="button" (click)="reject()" [disabled]="saving()">Reject</button>
+          </div>
+        </form>
+      }
+    }
+  </section>
+</main>

@@ -1,0 +1,17 @@
+.application-page { min-height:100dvh; display:grid; align-items:start; justify-items:center; padding:3rem 1rem; }
+.card { width:min(680px, 100%); background:white; border-radius:.75rem; padding:2rem; box-shadow:0 8px 30px #dbe3f0; }
+.back-link { display:inline-block; margin-bottom:1.5rem; }
+header { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+.eyebrow { margin:0; color:#64748b; }
+h1 { margin:.25rem 0; }
+dl { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem; margin:2rem 0; }
+dl div { padding:1rem; background:#f8fafc; border-radius:.35rem; }
+dt { color:#64748b; font-size:.85rem; }
+dd { margin:.25rem 0 0; font-weight:700; }
+.decision { padding:1.25rem; border:1px solid #dde4ef; border-radius:.35rem; }
+.awaiting { background:#eff6ff; color:#1e40af; }
+.message-state { text-align:center; padding:2rem 1rem; }
+.message-state.error { color:#b42318; }
+.button-link { display:inline-block; padding:.75rem 1rem; border-radius:.35rem; background:#2457b3; color:white; text-decoration:none; }
+button { padding:.75rem 1rem; border:0; border-radius:.35rem; background:#2457b3; color:white; cursor:pointer; }
+@media (max-width:640px) { dl { grid-template-columns:1fr; } }

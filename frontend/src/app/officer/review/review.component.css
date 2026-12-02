@@ -1,0 +1,19 @@
+:host { display:block; }
+.review-page { padding:1.5rem; }
+.card { max-width:900px; margin:0 auto; background:white; border-radius:.75rem; padding:1.25rem; }
+header { display:flex; justify-content:space-between; gap:1rem; }
+dl { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.75rem 1.5rem; }
+dt { font-weight:700; }
+dd { margin:.25rem 0 0; }
+.decision { background:#f8fafc; border-radius:.35rem; padding:1rem; margin-top:1rem; }
+form { display:grid; gap:.35rem; margin-top:1.5rem; }
+textarea { width:100%; box-sizing:border-box; border:1px solid #94a3b8; border-radius:.35rem; padding:.75rem; }
+.counter { text-align:right; color:#64748b; }
+.field-error { color:#b42318; }
+.decision-actions { display:flex; gap:.75rem; margin-top:.5rem; }
+button { padding:.65rem 1rem; border:0; border-radius:.35rem; cursor:pointer; }
+button:disabled { opacity:.55; }
+.approve { background:#166534; color:white; }
+.reject { background:#b42318; color:white; }
+.message-state { padding:2rem 1rem; text-align:center; }
+@media (max-width:650px) { dl { grid-template-columns:1fr; } header { flex-direction:column; } }
