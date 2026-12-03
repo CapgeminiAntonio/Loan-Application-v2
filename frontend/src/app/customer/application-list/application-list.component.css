@@ -12,7 +12,8 @@ th:last-child { border-radius:0 8px 8px 0; }
 td { padding:1rem .75rem; border-bottom:1px solid #edf1f6; }
 tbody tr { transition:background .15s ease; }
 tbody tr:hover { background:#fafcff; }
-td a { font-weight:800; text-decoration:none; }
+td a, td a:visited { color:#2457b3; font-weight:800; text-decoration:none; }
+td a:hover { text-decoration:underline; }
 .empty-state,.error-state { margin:1.25rem 1.5rem; padding:2.25rem 1.25rem; border-radius:12px; text-align:center; }
 .empty-state { border:1px dashed #cbd5e1; background:#f8fafc; color:#475569; }
 .error-state { background:#fff1f0; color:#b42318; }
