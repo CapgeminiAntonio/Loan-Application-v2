@@ -1,0 +1,103 @@
+<main class="application-page">
+  <section class="card">
+    @if (!success()) {
+      <a class="app-button app-button--secondary back-link" routerLink="/customer/applications">Back to applications</a>
+    }
+    <h1>New loan application</h1>
+
+    @if (success(); as detail) {
+      <div class="success" role="status">
+        <h2>Application submitted</h2>
+        <p><strong>{{ detail.reference }}</strong> is <strong>{{ detail.status }}</strong>.</p>
+        <div class="success-actions">
+          <a class="app-button app-button--secondary" routerLink="/customer/applications">Back to applications</a>
+          <a class="app-button app-button--primary" [routerLink]="['/customer/applications', detail.id]">View application</a>
+          <button class="app-button app-button--primary" type="button" (click)="submitAnother()">Submit another application</button>
+        </div>
+      </div>
+    } @else {
+      @if (retryableError()) {
+        <div class="banner error-banner" role="alert">
+          We couldn't submit your application. Your details are saved - please try again.
+          <button class="app-button app-button--secondary" type="button" (click)="retry()" [disabled]="saving()">Retry</button>
+        </div>
+      }
+      @if (conflictError()) {
+        <div class="banner" role="alert">
+          This key was already used with different details. Please submit again to generate a new key.
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="amount">Loan amount</label>
+          <input id="amount" type="text" inputmode="decimal" formControlName="amount"
+                 [attr.aria-invalid]="form.controls.amount.invalid && (form.controls.amount.touched || form.controls.amount.dirty)"
+                 [attr.aria-describedby]="showError('amount') ? 'amount-error' : null" />
+          @if (showError('amount'); as message) {
+            <span id="amount-error" class="field-error">{{ message }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="termMonths">Term</label>
+          <select id="termMonths" formControlName="termMonths"
+                  [attr.aria-invalid]="form.controls.termMonths.invalid && form.controls.termMonths.touched"
+                  [attr.aria-describedby]="showError('termMonths') ? 'term-error' : null">
+            <option [ngValue]="null">Select a term</option>
+            @for (term of LOAN_RULES.terms; track term) {
+              <option [ngValue]="term">{{ term }} months</option>
+            }
+          </select>
+          @if (showError('termMonths'); as message) {
+            <span id="term-error" class="field-error">{{ message }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="purpose">Purpose</label>
+          <select id="purpose" formControlName="purpose"
+                  [attr.aria-invalid]="form.controls.purpose.invalid && form.controls.purpose.touched"
+                  [attr.aria-describedby]="showError('purpose') ? 'purpose-error' : null">
+            <option [ngValue]="null">Select a purpose</option>
+            @for (purpose of LOAN_RULES.purposes; track purpose) {
+              <option [ngValue]="purpose">{{ purpose.replaceAll('_', ' ') }}</option>
+            }
+          </select>
+          @if (showError('purpose'); as message) {
+            <span id="purpose-error" class="field-error">{{ message }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="employmentStatus">Employment status</label>
+          <select id="employmentStatus" formControlName="employmentStatus"
+                  [attr.aria-invalid]="form.controls.employmentStatus.invalid && form.controls.employmentStatus.touched"
+                  [attr.aria-describedby]="showError('employmentStatus') ? 'employment-error' : null">
+            <option [ngValue]="null">Select employment status</option>
+            @for (status of LOAN_RULES.employmentStatuses; track status) {
+              <option [ngValue]="status">{{ status.replaceAll('_', ' ') }}</option>
+            }
+          </select>
+          @if (showError('employmentStatus'); as message) {
+            <span id="employment-error" class="field-error">{{ message }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="monthlyIncome">Monthly income</label>
+          <input id="monthlyIncome" type="text" inputmode="decimal" formControlName="monthlyIncome"
+                 [attr.aria-invalid]="form.controls.monthlyIncome.invalid && (form.controls.monthlyIncome.touched || form.controls.monthlyIncome.dirty)"
+                 [attr.aria-describedby]="showError('monthlyIncome') ? 'income-error' : null" />
+          @if (showError('monthlyIncome'); as message) {
+            <span id="income-error" class="field-error">{{ message }}</span>
+          }
+        </div>
+
+        <button class="app-button app-button--primary" type="submit" [disabled]="saving()" [attr.aria-busy]="saving()">
+          {{ saving() ? 'Submitting...' : 'Submit application' }}
+        </button>
+      </form>
+    }
+  </section>
+</main>
